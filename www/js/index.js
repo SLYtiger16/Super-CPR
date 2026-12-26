@@ -1,5 +1,14 @@
 let version = "1.3.11";
 
+let escapeHtml = function(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+};
+
 let BufferLoader = function(context, urlList, callback) {
   this.context = context;
   this.urlList = urlList;
@@ -111,13 +120,10 @@ let get_cpr_speed = function() {
   return s;
 };
 
+let duperUnlocked = false;
+
 let get_duper_status = function() {
-  let s = localStorage.getItem("duper");
-  if (s === null || s === undefined) {
-    localStorage.setItem("duper", "locked");
-    s = "locked";
-  }
-  return s;
+  return duperUnlocked ? "unlocked" : "locked";
 };
 
 let soundInit = function() {
@@ -223,6 +229,7 @@ let initStore = function() {
 
 let finishPurchase = function(p) {
   p.finish();
+  duperUnlocked = true;
   localStorage.setItem("duper", "unlocked");
   duperFeatures();
   refreshProductUI();
@@ -239,6 +246,7 @@ let duperFeatures = function() {
 
 let refreshProductUI = function(product) {
   if (product.owned === false) {
+    duperUnlocked = false;
     localStorage.setItem("duper", "locked");
     $("#duper").show();
     $("#speedLi").html("");
@@ -261,6 +269,7 @@ let refreshProductUI = function(product) {
       });
     app.admob();
   } else {
+    duperUnlocked = true;
     localStorage.setItem("duper", "unlocked");
     console.log("Duper Features Activated");
     duperFeatures();
@@ -844,7 +853,7 @@ let app = {
           for (var l in json[k]) {
             if (json[k].hasOwnProperty(l)) {
               let type = l === "Start" ? "#efe06e" : l === "Stop" ? "red" : "white";
-              html += "<hr/><li style='color:" + type + ";'>" + l + ": " + json[k][l] + "</li>";
+              html += "<hr/><li style='color:" + type + ";'>" + escapeHtml(l) + ": " + escapeHtml(json[k][l]) + "</li>";
             }
           }
         }
